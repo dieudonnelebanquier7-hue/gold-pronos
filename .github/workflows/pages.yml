@@ -163,6 +163,7 @@ jobs:
           path: .
   publish:
     needs: deploy
+    if: ${{ always() && needs.deploy.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
