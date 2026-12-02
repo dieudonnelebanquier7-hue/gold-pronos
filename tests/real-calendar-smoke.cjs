@@ -255,16 +255,22 @@ const { chromium } = require('playwright');
   if (placeholderScores.home || placeholderScores.national) {
     throw new Error('A scheduled fixture is displaying a 0-0 placeholder as a real score: '+JSON.stringify(placeholderScores));
   }
+  let nationalSummaryText = '';
   try {
-    await page.waitForFunction(() => {
+    // Return the summary text from the same browser poll that verifies visibility.
+    // A separate Playwright locator read can race with the panel's asynchronous rerender
+    // and time out after the visible notice has already been observed.
+    const summaryHandle = await page.waitForFunction(() => {
       const section = document.querySelector('#page-national-teams');
       const notice = document.querySelector('#nt-predictions .notice');
       if (!section?.classList.contains('active') || getComputedStyle(section).display === 'none' || !notice) return false;
       const noticeStyle = getComputedStyle(notice);
-      return noticeStyle.display !== 'none' &&
-        noticeStyle.visibility !== 'hidden' &&
-        notice.textContent.trim().length > 0;
+      if (noticeStyle.display === 'none' || noticeStyle.visibility === 'hidden') return false;
+      const summary = notice.textContent.trim();
+      return summary || false;
     }, null, {timeout:60000, polling:250});
+    nationalSummaryText = await summaryHandle.jsonValue();
+    await summaryHandle.dispose();
   } catch (error) {
     const diagnostic = await page.evaluate(() => {
       const section = document.querySelector('#page-national-teams');
@@ -290,7 +296,7 @@ const { chromium } = require('playwright');
   // upcoming national fixtures. That must be reported as "Analyse en attente",
   // not treated as a site-wide deployment failure. The checks below still require
   // a visible summary and exact agreement between its counts and the rendered cards.
-  const nationalSummaryText = await page.locator('#nt-predictions .notice').first().innerText();
+
   const nationalCounts = nationalSummaryText.match(/(\d+) pronostic\(s\) calculé\(s\) · (\d+) analyse\(s\) en attente sur (\d+) rencontre\(s\) à venir/);
   const nationalPredictionCards = await page.locator('#nt-predictions .nt-pick').count();
   const nationalPendingCards = await page.locator('#nt-predictions .nt-pick.pending').count();
