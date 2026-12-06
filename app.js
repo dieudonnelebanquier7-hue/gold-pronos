@@ -916,8 +916,10 @@ async function cornerHistory(teamMatches){
 }
 function competitionImportance(m){
  const name=String(m?.league||m?.competition||'').toLowerCase();
- if(/champions league|ligue des champions|world cup|coupe du monde|european championship|championnat d.?europe|africa cup|coupe d.?afrique|copa america|gold cup|europa league|ligue europa|conference league|nations league|ligue des nations/.test(name))return 100;
- if(/premier league|laliga|la liga|bundesliga|serie a|ligue 1|eredivisie|primeira liga|süper lig|super lig|mls|major league soccer|saudi pro league/.test(name))return 85;
+ // Les cinq grands championnats doivent apparaître avant les autres compétitions.
+ if(/premier league|laliga|la liga|bundesliga|serie a|ligue 1/.test(name))return 130;
+ if(/champions league|ligue des champions|world cup|coupe du monde|european championship|championnat d.?europe|africa cup|coupe d.?afrique|copa america|gold cup|europa league|ligue europa|conference league|nations league|ligue des nations/.test(name))return 115;
+ if(/eredivisie|primeira liga|süper lig|super lig|mls|major league soccer|saudi pro league/.test(name))return 85;
  if(/championship|segunda|serie b|2\. bundesliga|ligue 2|segunda division|first division|super league/.test(name))return 65;
  if(/u(?:-)?(?:15|16|17|18|19|20|21|23)|youth|junior|women|feminin|féminin/.test(name))return 35;
  return 45;
