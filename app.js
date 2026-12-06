@@ -14,7 +14,7 @@ const leagues=[['eng.1','Angleterre · Premier League'],['eng.2','Angleterre · 
 leagues.splice(0,leagues.length,...new Map(leagues.map(item=>[item[0],item])).values());
 if(leagues.some(item=>!Array.isArray(item)||item.length!==2||!item[0]||!item[1]))throw new Error('Catalogue des compétitions invalide : chaque entrée doit contenir un code et un libellé.');
 const standingsLeagues=leagues;
-let matches=[],worldLeagues=[],worldLeaguesSource='ESPN',apiFootballUnavailableReason='',activeLeague='eng.1',busy=false,worldDirectoryReady=Promise.resolve(),homeDisplayLimit=350;
+let matches=[],worldLeagues=[],worldLeaguesSource='ESPN',apiFootballUnavailableReason='',activeLeague='eng.1',busy=false,worldDirectoryReady=Promise.resolve(),homeDisplayLimit=80;
 const dateKey=d=>{const x=new Date(d);return x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function appLocale(){return ({fr:'fr-FR',en:'en-GB',es:'es-ES',pt:'pt-PT',de:'de-DE',it:'it-IT',ar:'ar'})[window.GoldI18n?.getLanguage?.()||readAppSettings().language||'fr']||'fr-FR'}
@@ -523,7 +523,7 @@ function renderPersonalizedHome(){
  $('edit-football-prefs').onclick=()=>showOnboarding(true);
 }
 function initOnboarding(){const form=$('onboarding-form');if(!form)return;form.onsubmit=e=>{e.preventDefault();const p={player:$('onboard-player').value.trim(),club:$('onboard-club').value.trim(),country:$('onboard-country').value.trim(),competitions:[...$('onboard-competitions').selectedOptions].map(o=>o.value)};saveFootballPrefs(p);$('onboarding').hidden=true;renderPersonalizedHome();};$('onboarding-skip').onclick=()=>{$('onboarding').hidden=true;saveFootballPrefs({});};showOnboarding();renderPersonalizedHome();}
-function render(){const q=$('search').value.toLowerCase(),f=$('date-filter').value,now=new Date(),today=dateKeyInAppZone(now),tomorrow=dateKeyInAppZone(now+86400000);let list=matches.filter(m=>(f==='finished'||!m.historyOnly)&&(!q||(m.home+' '+m.away+' '+m.league).toLowerCase().includes(q)));list=list.filter(m=>{const d=new Date(m.date);if(f==='all')return true;if(f==='live')return m.live;if(f==='finished')return m.finished;if(f==='upcoming')return !m.live&&!m.finished&&d>now;if(f==='today')return dateKeyInAppZone(m.date)===today;if(f==='tomorrow')return dateKeyInAppZone(m.date)===tomorrow;if(f==='next7')return !m.live&&!m.finished&&d>=now&&d<now.getTime()+7*86400000;if(f==='next14')return !m.live&&!m.finished&&d>=now&&d<now.getTime()+14*86400000;if(f==='past7')return m.finished&&d>=now.getTime()-7*86400000;return true});list.sort((x,y)=>compareMatchPriority(x,y));const box=$('home-matches');box.replaceChildren();const visible=list.slice(0,homeDisplayLimit);if(!list.length){box.innerHTML='<div class="notice">Aucun match vérifié pour cette période. Choisis une autre date ou actualise le calendrier.</div>'}else{const shownDays=new Set();for(const m of visible){const key=dateKeyInAppZone(m.date);if(!shownDays.has(key)){shownDays.add(key);const h=document.createElement('h3');h.className='day-heading';h.textContent=appDate(m.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});box.append(h)}box.append(card(m))}if(list.length>visible.length){const more=document.createElement('button');more.type='button';more.className='ghost';more.textContent='Afficher '+Math.min(350,list.length-visible.length)+' autres rencontres · '+visible.length+' / '+list.length;more.onclick=()=>{homeDisplayLimit+=350;render()};box.append(more)}}$('match-count').textContent=matches.filter(m=>!m.historyOnly).length}
+function render(){const q=$('search').value.toLowerCase(),f=$('date-filter').value,now=new Date(),today=dateKeyInAppZone(now),tomorrow=dateKeyInAppZone(now+86400000);let list=matches.filter(m=>(f==='finished'||!m.historyOnly)&&(!q||(m.home+' '+m.away+' '+m.league).toLowerCase().includes(q)));list=list.filter(m=>{const d=new Date(m.date);if(f==='all')return true;if(f==='live')return m.live;if(f==='finished')return m.finished;if(f==='upcoming')return !m.live&&!m.finished&&d>now;if(f==='today')return dateKeyInAppZone(m.date)===today;if(f==='tomorrow')return dateKeyInAppZone(m.date)===tomorrow;if(f==='next7')return !m.live&&!m.finished&&d>=now&&d<now.getTime()+7*86400000;if(f==='next14')return !m.live&&!m.finished&&d>=now&&d<now.getTime()+14*86400000;if(f==='past7')return m.finished&&d>=now.getTime()-7*86400000;return true});list.sort((x,y)=>compareMatchPriority(x,y));const box=$('home-matches');box.replaceChildren();const visible=list.slice(0,homeDisplayLimit);if(!list.length){box.innerHTML='<div class="notice">Aucun match vérifié pour cette période. Choisis une autre date ou actualise le calendrier.</div>'}else{const shownDays=new Set();for(const m of visible){const key=dateKeyInAppZone(m.date);if(!shownDays.has(key)){shownDays.add(key);const h=document.createElement('h3');h.className='day-heading';h.textContent=appDate(m.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});box.append(h)}box.append(card(m))}if(list.length>visible.length){const more=document.createElement('button');more.type='button';more.className='ghost';more.textContent='Afficher '+Math.min(80,list.length-visible.length)+' autres rencontres · '+visible.length+' / '+list.length;more.onclick=()=>{homeDisplayLimit+=80;render()};box.append(more)}}$('match-count').textContent=matches.filter(m=>!m.historyOnly).length}
 function renderLive(){
  const box=$('live-matches');if(!box)return;box.replaceChildren();
  const unique=new Map();
@@ -925,14 +925,13 @@ function competitionImportance(m){
  return 45;
 }
 function compareMatchPriority(a,b,now=Date.now()){
+ const importance=competitionImportance(b)-competitionImportance(a);
+ // La priorité des cinq grands championnats s'applique aussi aux rencontres terminées.
+ if(importance)return importance;
  const state=m=>m.live?0:!m.finished&&new Date(m.date).getTime()>=now?1:2;
  const sa=state(a),sb=state(b);
- // Les grandes compétitions à venir doivent rester visibles avant les directs secondaires.
- if(sa===2||sb===2){if(sa!==sb)return sa-sb;return new Date(b.date)-new Date(a.date);}
- const importance=competitionImportance(b)-competitionImportance(a);
- if(importance)return importance;
  if(sa!==sb)return sa-sb;
- return new Date(a.date)-new Date(b.date);
+ return sa===2?new Date(b.date)-new Date(a.date):new Date(a.date)-new Date(b.date);
 }
 function poissonDistribution(lambda,maxGoals=10){
  const values=[Math.exp(-lambda)];
