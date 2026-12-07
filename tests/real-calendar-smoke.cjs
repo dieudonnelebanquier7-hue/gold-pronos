@@ -104,11 +104,13 @@ const { chromium } = require('playwright');
   });
   if (Number(rendered.matchCount) !== eligibleMatches.length) throw new Error('Home match counter does not equal the complete eligible calendar window: '+rendered.matchCount+' / '+eligibleMatches.length+' (full archive: '+calendar.matches.length+').');
   const normalizeTeam = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const importance = value => {
-    const name = String(value || '').toLowerCase();
-    if (/champions league|ligue des champions|world cup|coupe du monde|european championship|championnat d.?europe|africa cup|coupe d.?afrique|copa america|gold cup|europa league|ligue europa|conference league|nations league|ligue des nations/.test(name)) return 100;
-    if (/premier league|laliga|la liga|bundesliga|serie a|ligue 1|eredivisie|primeira liga|süper lig|super lig|mls|major league soccer|saudi pro league/.test(name)) return 85;
-    if (/championship|segunda|serie b|2\. bundesliga|ligue 2|segunda division|first division|super league/.test(name)) return 65;
+  const importance = (value, code) => {
+    const name = String(value || '').toLowerCase().trim();
+    const id = String(code || '').toLowerCase().trim();
+    if (['eng.1','esp.1','ger.1','ita.1','fra.1'].includes(id)) return 130;
+    if (/^(uefa\.champions|uefa\.europa|uefa\.europa\.conf|fifa\.world|fifa\.wwc|caf\.nations|conmebol\.copa|concacaf\.gold|afc\.champions)/.test(id)) return 115;
+    if (/^(eredivisie|primeira liga|süper lig|super lig|mls|major league soccer|saudi pro league)$/.test(name)) return 85;
+    if (/^(championship|segunda|serie b|2\. bundesliga|ligue 2|segunda division|first division|super league)$/.test(name)) return 65;
     if (/u(?:-)?(?:15|16|17|18|19|20|21|23)|youth|junior|women|feminin|féminin/.test(name)) return 35;
     return 45;
   };
@@ -126,8 +128,8 @@ const { chromium } = require('playwright');
     return !finished && (live || date >= rendered.now);
   });
   if (activeFixtures.length) {
-    const highestImportance = Math.max(...activeFixtures.map(m => importance(m.competition?.name || m.league || m.competition)));
-    const firstImportance = importance(firstFixture.competition?.name || firstFixture.league || firstFixture.competition);
+    const highestImportance = Math.max(...activeFixtures.map(m => importance(m.competition?.name || m.league || m.competition, m.competition?.code)));
+    const firstImportance = importance(firstFixture.competition?.name || firstFixture.league || firstFixture.competition, firstFixture.competition?.code);
     if (firstImportance < highestImportance) throw new Error('Homepage did not prioritize a major active competition: first='+(firstFixture.competition?.name || firstFixture.league)+' ('+firstImportance+'), highest='+highestImportance+'.');
   }
   let expandedCards=cards;
