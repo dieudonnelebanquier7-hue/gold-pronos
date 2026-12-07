@@ -1037,7 +1037,7 @@ function renderPicks(){
   const hhs=matchStats(homeContext,m.home,m.homeId,m.source,m.apiHomeId),aas=matchStats(awayContext,m.away,m.awayId,m.source,m.apiAwayId);
   const el=document.createElement('article');el.className='pick-card';
   el.innerHTML='<span class="eyebrow">'+safe(m.league)+'</span><div class="pick-team-heading">'+crestMarkup(m.home,m.homeLogo,m.homeNational?'pick-flag':'pick-crest')+'<h3>'+safe(m.home)+' <span>—</span> '+safe(m.away)+'</h3>'+crestMarkup(m.away,m.awayLogo,m.awayNational?'pick-flag':'pick-crest')+'</div><p><b>Coup d’envoi :</b> '+safe(appDate(m.date,{hour:'2-digit',minute:'2-digit'}))+'</p>';
-  if(!hs||!as||hs.n<3||as.n<3||!hhs||!aas){
+  if(!hs||!as||hs.n<5||as.n<5||!hhs||!aas){
    const homeN=hs?.n||0,awayN=as?.n||0;
    el.innerHTML+='<div class="notice"><b>Analyse en attente · données vérifiées insuffisantes</b><p>Aucun pronostic directionnel n’est publié pour cette rencontre tant que les historiques fiables des deux équipes ne sont pas disponibles. Aucun choix 1N2, double chance, total de buts ou BTTS ne sera inventé.</p><small>Historique vérifié : '+homeN+' match(s) pour '+safe(m.home)+' · '+awayN+' pour '+safe(m.away)+' · domicile : '+hHome.length+' · extérieur : '+aAway.length+'. Les marchés seront calculés dès que l’échantillon sera suffisant.</small></div>';
    box.append(el);continue;
