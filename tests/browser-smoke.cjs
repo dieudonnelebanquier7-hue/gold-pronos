@@ -41,8 +41,8 @@ const { chromium } = require('playwright');
     ,{id:'alias-future-1',utcDate:new Date(now+45*60000).toISOString(),status:'SCHEDULED',competition:{name:'Matchs amicaux masculins',code:'ESPN-int.friendly'},homeTeam:{id:'401',name:'APIGoldAlpha'},awayTeam:{id:'402',name:'APIGoldBeta'},score:{fullTime:{home:null,away:null}}}
     ,{id:'noid-future-1',utcDate:new Date(now+55*60000).toISOString(),status:'SCHEDULED',competition:{name:'Matchs amicaux masculins',code:'ESPN-int.friendly'},homeTeam:{name:'NoIdGoldAlpha'},awayTeam:{name:'NoIdGoldBeta'},score:{fullTime:{home:null,away:null}}}
     ,{id:'national-supported-1',utcDate:new Date(now+40*60000).toISOString(),status:'SCHEDULED',competition:{name:'Coupe d’Afrique',code:'ESPN-caf.nations'},homeTeam:{id:'211',name:'Côte d’Ivoire'},awayTeam:{id:'212',name:'Ghana'},score:{fullTime:{home:null,away:null}}}
-    ,...nationalHistory('Côte d’Ivoire','211','civ',[[2,0],[2,0],[2,0],[2,0]])
-    ,...nationalHistory('Ghana','212','gha',[[0,2],[0,2],[0,2],[0,2]])
+    ,...nationalHistory('Côte d’Ivoire','211','civ',[[2,0],[2,0],[2,0],[2,0],[1,0]])
+    ,...nationalHistory('Ghana','212','gha',[[0,2],[0,2],[0,2],[0,2],[0,1]])
   ];
   await page.route('**/matches.json', route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({generatedAt:new Date().toISOString(),matches:fixtures})}));
   // Keep this browser test deterministic: the real production archive may contain valid Nigeria results.
