@@ -76,9 +76,9 @@ function renderPredictions(){
  let predicted=0,pending=0;
  const cards=upcoming.map(m=>{
   const h=teamHistory(m.home,m.homeId),a=teamHistory(m.away,m.awayId);
-  if(h.length<4||a.length<4){
+  if(h.length<5||a.length<5){
    pending++;
-   return '<article class="nt-pick pending"><span>'+safe(m.competition)+'</span><h4>'+safe(m.home)+' – '+safe(m.away)+'</h4><b>Analyse en attente · historique vérifié insuffisant</b><p>Aucun pronostic n’est publié tant que les deux sélections ne disposent pas d’au moins quatre résultats terminés et vérifiables.</p><small>Historique disponible : '+safe(m.home)+' '+h.length+'/4 · '+safe(m.away)+' '+a.length+'/4. Aucun choix artificiel.</small></article>';
+   return '<article class="nt-pick pending"><span>'+safe(m.competition)+'</span><h4>'+safe(m.home)+' – '+safe(m.away)+'</h4><b>Analyse en attente · historique vérifié insuffisant</b><p>Aucun pronostic n’est publié tant que les deux sélections ne disposent pas d’au moins cinq résultats terminés et vérifiables.</p><small>Historique disponible : '+safe(m.home)+' '+h.length+'/5 · '+safe(m.away)+' '+a.length+'/5. Aucun choix artificiel.</small></article>';
   }
   const avg=x=>x.reduce((s,r)=>s+r.forGoals,0)/x.length;
   const points=x=>x.reduce((s,r)=>s+(r.result==='W'?3:r.result==='D'?1:0),0)/x.length;
