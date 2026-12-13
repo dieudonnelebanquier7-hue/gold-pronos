@@ -60,7 +60,7 @@ async function fetchLeague(league,day){
  for(let attempt=0;attempt<2;attempt++){
   try{
    const response=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{'User-Agent':'GOLD-PRONOS/1.0'}});
-   if(!response.ok){if(response.status===400||response.status===403||response.status===404)return [];throw Error('HTTP '+response.status)}
+   if(!response.ok){console.log('ESPN calendrier indisponible '+code+' '+day+': HTTP '+response.status);if(response.status===400||response.status===403||response.status===404)return [];throw Error('HTTP '+response.status)}
    const data=await response.json();
    return (data.events||[]).map(event=>{
     const comp=event.competitions?.[0],teams=comp?.competitors||[];
