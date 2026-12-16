@@ -208,7 +208,7 @@ const { chromium } = require('playwright');
   });
   if (nationalFixture) {
   const nationalCode = String(nationalFixture.competition.code).replace(/^ESPN-/, '');
-  const makeHistory = (team, teamId, tag) => Array.from({length:4}, (_,i) => {
+  const makeHistory = (team, teamId, tag) => Array.from({length:5}, (_,i) => {
     const opponentId = 'test-opponent-' + tag + '-' + i;
     const event = {
       id:'test-national-history-' + tag + '-' + i,
@@ -342,9 +342,9 @@ const { chromium } = require('playwright');
     nationalUpcomingMatches,
     nationalFixtureCards,
     nationalCompetitionCards,
-    nationalHistoryCacheFixture:nationalFixture.homeTeam.name+' – '+nationalFixture.awayTeam.name,
+    nationalHistoryCacheFixture:nationalFixture ? nationalFixture.homeTeam.name+' – '+nationalFixture.awayTeam.name : null,
     nationalHistorySource:'HISTORIQUE SYNTHÉTIQUE INJECTÉ UNIQUEMENT POUR TEST',
-    nationalSyntheticHistoryMatches:8,
+    nationalSyntheticHistoryMatches:nationalFixture ? 10 : 0,
     firstVisibleMatch:firstCard.slice(0,220),
     mobileWidth:await page.evaluate(()=>document.documentElement.clientWidth),
     pageErrors:errors
