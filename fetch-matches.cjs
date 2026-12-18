@@ -180,6 +180,8 @@ async function fetchSportScoreDay(day){
   if(!response.ok){console.log('SportScore indisponible '+date+': HTTP '+response.status);return [];}
   const data=await response.json();
   const rows=Array.isArray(data.matches)?data.matches:Array.isArray(data.fixtures)?data.fixtures:Array.isArray(data.events)?data.events:Array.isArray(data.data)?data.data:[];
+  // At the configured provider cap, completeness cannot be assumed: report the day for investigation.
+  if(rows.length>=200)console.log('ALERTE SportScore : '+rows.length+' rencontres reçues pour '+date+' (limite demandée 200) ; journée potentiellement tronquée, pagination fournisseur à vérifier.');
   return rows.map(row=>{
    const home=String(typeof row.home==='string'?row.home:row.home?.name||row.home_team?.name||row.teams?.home?.name||'').trim();
    const away=String(typeof row.away==='string'?row.away:row.away?.name||row.away_team?.name||row.teams?.away?.name||'').trim();
