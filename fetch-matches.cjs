@@ -45,7 +45,7 @@ function validTeamName(value){
  const name=String(value||'').trim();
  if(name.length<2||/^(?:tbd|unknown|to be announced|to be determined|équipe domicile|équipe extérieure)$/i.test(name))return false;
  // Certaines réponses SportScore contiennent des identifiants générés présentés à tort comme des noms de clubs.
- if(/^team\\s+[a-z0-9]{10,}$/i.test(name))return false;
+ if(/^team\s+[a-z0-9]{10,}$/i.test(name))return false;
  return true;
 }
 function teamLogo(team){
@@ -125,7 +125,7 @@ function nationalHistoryCodes(team){
  if(value.includes('concacaf'))return ['concacaf.gold','fifa.worldq.concacaf','fifa.friendly','fifa.world'];
  if(value.includes('afc'))return ['afc.asian','fifa.worldq.afc','fifa.friendly','fifa.world'];
  if(value.includes('ofc'))return ['fifa.worldq.ofc','fifa.friendly','fifa.world'];
- const name=String(team?.name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();
+ const name=String(team?.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
  for(const [confed,countries] of Object.entries(NATIONAL_CONFEDERATION_COUNTRIES)){
   if((' '+countries+' ').includes(' '+name+' ')){
    if(confed==='uefa')return ['uefa.nations','fifa.worldq.uefa','fifa.friendly','uefa.euro','fifa.world'];
