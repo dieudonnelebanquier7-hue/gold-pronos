@@ -280,7 +280,7 @@ async function discoverEspnLeagues(){
   return result;
  },{concurrency:8,minIntervalMs:1100});
  const historyExtraMatches=historyExtraResults.flat();
- const normalize=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
  const combined=[...espnMatches];
  for(const item of sportMatches){
   const home=normalize(item.homeTeam.name),away=normalize(item.awayTeam.name),time=Date.parse(item.utcDate);
